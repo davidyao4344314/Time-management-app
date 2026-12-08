@@ -6,6 +6,7 @@ from backend.app.infrastructure.clock import local_now
 from backend.app.planner.assessment_types import classify_assessment_name
 from backend.app.planner.calendar import get_calendar_week, is_valid_activity_time
 from backend.app.planner.exams import get_all_exams
+from backend.app.planner.study_sessions import list_sessions, SessionNotFoundError
 
 
 def subject_key(subject):
@@ -55,3 +56,62 @@ def exam_gaps(connection):
         gaps.append({"id": exam.id, "name": exam.name, "subject": exam.subject,
                      "date": day.isoformat(), "days_until": (day - today).days})
     return sorted(gaps, key=lambda item: (item["date"], item["id"]))
+
+
+def minute_of_day(value):
+    try:
+        parsed = datetime.strptime(value, "%H:%M")
+    except (TypeError, ValueError):
+        return None
+    return parsed.hour * 60 + parsed.minute
+
+
+def timed_interval(item):
+    start, end = (minute_of_day(item[field]) for field in ("start_time", "end_time"))
+    return (start, end) if start is not None and end is not None and start < end else None
+
+
+def recovery_slots(connection, activity_id, session_date):
+    session = next((item for item in list_sessions(connection, session_date)["sessions"]
+                    if item["activity_id"] == activity_id), None)
+    if session is None:
+        raise SessionNotFoundError("Session not found.")
+    completion = session["completion"] or {}
+    if completion.get("status") != "missed" or completion.get("automatic") or not is_study(session):
+        raise ValueError("Record a study session as Missed before looking for another time.")
+    interval = timed_interval(session)
+    if interval is None:
+        raise ValueError("Set a start and end time on the study session to look for a replacement.")
+    duration = interval[1] - interval[0]
+    now = local_now()
+    today = now.date()
+    limit = today + timedelta(days=6)
+    exam_times = ((day, minute_of_day(record.start_time)) for record, day in upcoming_exams(connection, today)
+                  if subject_key(record.subject) == subject_key(session["subject"]))
+    exam = min(((day, start or 0) for day, start in exam_times
+                if day > today or start is None or start > now.hour * 60 + now.minute), default=None)
+    if exam:
+        limit = min(limit, exam[0])
+    events = list(calendar_window(connection, today, limit))
+    slots = []
+    for offset in range((limit - today).days + 1):
+        day = today + timedelta(days=offset)
+        day_text = day.isoformat()
+        items = [event for event in events if event["calendar_date"] == day_text]
+        # Untimed commitments make that day uncertain.
+        if any(timed_interval(item) is None for item in items):
+            continue
+        busy = [timed_interval(item) for item in items]
+        earliest = max(8 * 60, (now.hour * 60 + now.minute) + 1) if day == today else 8 * 60
+        end_limit = min(21 * 60, exam[1]) if exam and day == exam[0] else 21 * 60
+        for start in range(((earliest + 14) // 15) * 15, end_limit - duration + 1, 15):
+            end = start + duration
+            if any(start < busy_end and busy_start < end for busy_start, busy_end in busy):
+                continue
+            if slots and slots[-1]["date"] == day_text and start < minute_of_day(slots[-1]["end"]):
+                continue
+            slots.append({"date": day_text, "start": f"{start // 60:02}:{start % 60:02}",
+                          "end": f"{end // 60:02}:{end % 60:02}"})
+            if len(slots) == 2:
+                return slots
+    return slots

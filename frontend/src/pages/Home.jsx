@@ -97,7 +97,7 @@ function Home({ onStudyDraft }) {
         </>
       )}
 
-      <StudySessionLog />
+      <StudySessionLog onStudyDraft={onStudyDraft} />
 
       <section className="today-activities">
         <h3>Today's Activities</h3>

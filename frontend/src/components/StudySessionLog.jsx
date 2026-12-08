@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import useStudySessions from '../hooks/useStudySessions'
+import StudyRecovery from './StudyRecovery'
 import './StudySessionLog.css'
 
 const labels = { done: 'Done', partly_done: 'Partly done', missed: 'Missed' }
 
-function SessionForm({ session, date, busy, saving, onSave }) {
+function SessionForm({ session, date, busy, saving, onSave, onStudyDraft }) {
   const [status, setStatus] = useState(session.completion?.status || 'done')
   const [minutes, setMinutes] = useState(session.completion?.actual_minutes ?? '')
 
@@ -45,11 +46,14 @@ function SessionForm({ session, date, busy, saving, onSave }) {
           {session.completion && !session.completion.automatic && <button type="button" onClick={() => onSave(session.activity_id, null)}>Clear record</button>}
         </fieldset>
       </form>
+      {onStudyDraft && session.category?.trim().toLowerCase() === 'study' &&
+        session.completion?.status === 'missed' && !session.completion.automatic &&
+        <StudyRecovery session={session} date={date} onStudyDraft={onStudyDraft} />}
     </li>
   )
 }
 
-export default function StudySessionLog() {
+export default function StudySessionLog({ onStudyDraft } = {}) {
   const { data, date, today, loading, error, savingId, selectDate, refresh, save } = useStudySessions()
   const logged = data?.sessions.filter(item => item.completion && !item.completion.automatic) || []
   const automaticallyMissed = data?.sessions.filter(item => item.completion?.automatic).length || 0
@@ -74,7 +78,8 @@ export default function StudySessionLog() {
         {data.sessions.length === 0 ? <p>No activities scheduled or recorded for this date.</p> :
           <ul className="session-list">{data.sessions.map(session => (
             <SessionForm key={`${date}-${session.activity_id}-${session.completion?.status}-${session.completion?.actual_minutes}`}
-              session={session} date={date} busy={savingId !== null} saving={savingId === session.activity_id} onSave={save} />
+              session={session} date={date} busy={savingId !== null} saving={savingId === session.activity_id}
+              onSave={save} onStudyDraft={onStudyDraft} />
           ))}</ul>}
       </>}
     </section>

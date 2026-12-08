@@ -26,7 +26,7 @@ export default function ExamGapAlerts({ onStudyDraft }) {
   }
 
   const visible = gaps?.filter(exam => !dismissed.includes(`${exam.id}:${exam.date}`))
-  return <section className="home-section" aria-labelledby="exam-gap-heading">
+  return <section className="session-log" aria-labelledby="exam-gap-heading">
     <h3 id="exam-gap-heading">Needs Attention</h3>
     {error ? <p role="alert">Could not check upcoming exams.</p> : !visible ? <p>Checking upcoming exams…</p>
       : visible.length === 0 ? <p>No exam prep gaps to show.</p> : <ul className="session-list">

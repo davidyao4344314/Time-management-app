@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import './Home.css'
 import StudySessionLog from '../components/StudySessionLog'
 import ExamGapAlerts from '../components/ExamGapAlerts'
+import WeeklyStudyGoals from '../components/WeeklyStudyGoals'
 
 function Home({ onStudyDraft }) {
   const [schedule, setSchedule] = useState(null)
   const [scheduleError, setScheduleError] = useState('')
   const [activities, setActivities] = useState(null)
   const [activitiesError, setActivitiesError] = useState('')
+  const [sessionRevision, setSessionRevision] = useState(0)
 
   useEffect(() => {
     let controller
@@ -97,7 +99,8 @@ function Home({ onStudyDraft }) {
         </>
       )}
 
-      <StudySessionLog onStudyDraft={onStudyDraft} />
+      <WeeklyStudyGoals onStudyDraft={onStudyDraft} sessionRevision={sessionRevision} />
+      <StudySessionLog onStudyDraft={onStudyDraft} onChanged={() => setSessionRevision(value => value + 1)} />
 
       <section className="today-activities">
         <h3>Today's Activities</h3>

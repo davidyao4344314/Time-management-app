@@ -53,8 +53,8 @@ function SessionForm({ session, date, busy, saving, onSave, onStudyDraft }) {
   )
 }
 
-export default function StudySessionLog({ onStudyDraft } = {}) {
-  const { data, date, today, loading, error, savingId, selectDate, refresh, save } = useStudySessions()
+export default function StudySessionLog({ onStudyDraft, onChanged } = {}) {
+  const { data, date, today, loading, error, savingId, selectDate, refresh, save } = useStudySessions(onChanged)
   const logged = data?.sessions.filter(item => item.completion && !item.completion.automatic) || []
   const automaticallyMissed = data?.sessions.filter(item => item.completion?.automatic).length || 0
   const minutes = logged.reduce((sum, item) => sum + item.completion.actual_minutes, 0)

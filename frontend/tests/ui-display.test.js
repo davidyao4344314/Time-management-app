@@ -151,6 +151,7 @@ test('Home shows real daily data and handles untimed activities', async () => {
   const values = [], calls = []
   const context = await component('pages/Home.jsx', {
     ExamGapAlerts: () => null,
+    WeeklyStudyGoals: () => null,
     StudySessionLog: () => jsx('section', { children: 'Study session log' }),
     AbortController,
     useState(initial) { const index = cursor++; if (!(index in values)) values[index] = initial

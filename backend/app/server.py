@@ -12,6 +12,7 @@ from backend.app.ai.context.adaptive import store as routing_store
 from backend.app.files import storage as file_storage
 from backend.app.api import study_planning, study_sessions
 from backend.app.planner import study_sessions as session_storage
+from backend.app.planner.study_planning import migrate_goals
 
 
 def initialize_application_database():
@@ -23,6 +24,7 @@ def initialize_application_database():
         ("006_imported_files", file_storage.migrate),
         ("007_action_proposals", action_storage.migrate),
         ("008_study_sessions", session_storage.migrate),
+        ("009_weekly_study_goals", migrate_goals),
     ))
 
 

@@ -7,7 +7,7 @@ async function request(path, options = {}) {
   return data
 }
 
-export default function useStudySessions() {
+export default function useStudySessions(onChanged) {
   const [selectedDate, setSelectedDate] = useState('')
   const [data, setData] = useState(null)
   const [today, setToday] = useState('')
@@ -66,6 +66,7 @@ export default function useStudySessions() {
           sessions: current.sessions.map(item => item.activity_id === activityId ? { ...item, completion: saved } : item),
         }))
         else { setData(null); setLoading(true); setRevision(value => value + 1) }
+        onChanged?.()
       }
     } catch (failure) {
       if (!controller.signal.aborted && active.current) setError(`${failure.message} Your changes are kept; retry Save or reload to check the saved record.`)

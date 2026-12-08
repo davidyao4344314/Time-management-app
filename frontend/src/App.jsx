@@ -15,6 +15,7 @@ const pages = {
 }
 
 function App() {
+  const [planningDraft, setPlanningDraft] = useState('')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [currentPage, setCurrentPage] = useState(() =>
     pageFromUrl(new URL(window.location.href))
@@ -72,6 +73,11 @@ function App() {
     window.scrollTo({ top: 0, left: 0 })
   }
 
+  function openStudyDraft(message) {
+    setPlanningDraft(message)
+    changePage('AI Agent')
+  }
+
   return (
     <>
       <a className="skip-link" href="#page-content">Skip to content</a>
@@ -106,7 +112,8 @@ function App() {
 
       <div id="page-content" tabIndex={-1}>
         <Suspense fallback={<main className="page"><p role="status">Loading {currentPage}…</p></main>}>
-          <Page />
+          <Page onStudyDraft={openStudyDraft} planningDraft={planningDraft}
+            onPlanningDraftUsed={() => setPlanningDraft('')} />
         </Suspense>
       </div>
     </>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import './Home.css'
 import StudySessionLog from '../components/StudySessionLog'
+import ExamGapAlerts from '../components/ExamGapAlerts'
 
-function Home() {
+function Home({ onStudyDraft }) {
   const [schedule, setSchedule] = useState(null)
   const [scheduleError, setScheduleError] = useState('')
   const [activities, setActivities] = useState(null)
@@ -62,6 +63,7 @@ function Home() {
   return (
     <main className="page">
       <h2>Home</h2>
+      <ExamGapAlerts onStudyDraft={onStudyDraft} />
 
       {scheduleError ? (
         <p role="alert">{scheduleError}</p>

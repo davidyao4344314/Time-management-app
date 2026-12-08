@@ -15,11 +15,18 @@ const suggestions = [
   ['Career Advice', 'Help me think about future career options.'],
 ]
 
-function AIAgent() {
+function AIAgent({ planningDraft, onPlanningDraftUsed }) {
   const state = useConversation()
   const [model, setModel] = useState('Loading model…')
   const proposalRefreshKey = state.messages.findLast(message => message.role === 'assistant')?.message_id
   const proposals = useActionProposals(proposalRefreshKey, state.refreshActionResults)
+  const { chat, loading, retryAvailable, setDraft } = state
+  useEffect(() => {
+    if (planningDraft && chat && !loading && !retryAvailable) {
+      setDraft(planningDraft)
+      onPlanningDraftUsed()
+    }
+  }, [planningDraft, onPlanningDraftUsed, chat, loading, retryAvailable, setDraft])
   const proposalGroups = useMemo(() => groupActionProposals(proposals.proposals, state.chat?.conversation_id, state.messages),
     [proposals.proposals, state.chat?.conversation_id, state.messages])
 
